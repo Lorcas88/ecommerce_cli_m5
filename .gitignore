@@ -1,0 +1,26 @@
+# Compiled class files
+build/classes/
+
+# Eclipse
+.classpath
+.project
+.settings/
+.metadata/
+bin/
+
+# Tomcat
+Servers/
+*wtp-publish/
+tmp*/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

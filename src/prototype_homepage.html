@@ -1,0 +1,1185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TechForge · Enterprise Technology Engineering</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ─── tokens ───────────────────────────────────────────────────────── */
+      :root {
+        --bg: #0b0f1a; /* Deeper Blue */
+        --surface: rgba(15, 23, 42, 0.7);
+        --fg: #f8fafc;
+        --muted: #94a3b8;
+        --border: rgba(255, 255, 255, 0.08);
+        --accent: #2563eb; /* Electric Blue */
+        --accent-2: #06b6d4; /* Cyan */
+        --accent-3: #8b5cf6; /* Violet for dynamism */
+
+        --accent-soft: rgba(37, 99, 235, 0.12);
+        --fg-soft: rgba(248, 250, 252, 0.05);
+
+        /* High-Tech Typography: Geometric Sans Grotesk */
+        --font-display: 'Space Grotesk', system-ui, sans-serif;
+        --font-body: 'Inter', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+        --fs-h1: clamp(56px, 10vw, 112px);
+        --fs-h2: clamp(40px, 7vw, 72px);
+        --fs-h3: clamp(24px, 3vw, 32px);
+        --fs-lead: 21px;
+        --fs-body: 17px;
+        --fs-meta: 14px;
+
+        --gap-xs: 8px;
+        --gap-sm: 14px;
+        --gap-md: 28px;
+        --gap-lg: 48px;
+        --gap-xl: 72px;
+        --gap-2xl: 160px;
+        --container: 1280px;
+        --gutter: 48px;
+
+        --radius: 12px;
+        --radius-lg: 32px;
+
+        --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+      }
+
+      /* ─── dynamic backgrounds ─────────────────────────────────────────── */
+      .bg-system {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        overflow: hidden;
+        background: var(--bg);
+      }
+      .data-grid {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        background-size: 80px 80px;
+        opacity: 0.5;
+      }
+      .blob {
+        position: absolute;
+        width: 50vw;
+        height: 50vw;
+        border-radius: 50%;
+        filter: blur(140px);
+        opacity: 0.15;
+        animation: drift 25s infinite alternate ease-in-out;
+      }
+      .blob-1 {
+        top: -10%;
+        right: -5%;
+        background: var(--accent);
+      }
+      .blob-2 {
+        bottom: -15%;
+        left: -5%;
+        background: var(--accent-2);
+        animation-delay: -7s;
+      }
+      .blob-3 {
+        top: 30%;
+        left: 30%;
+        background: var(--accent-3);
+        opacity: 0.08;
+        animation-duration: 35s;
+      }
+
+      @keyframes drift {
+        0% {
+          transform: translate(0, 0) rotate(0deg) scale(1);
+        }
+        100% {
+          transform: translate(15%, 15%) rotate(15deg) scale(1.1);
+        }
+      }
+
+      /* ─── reset & base ──────────────────────────────────────────────── */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-body);
+        font-size: var(--fs-body);
+        line-height: 1.6;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+      }
+      img,
+      svg {
+        display: block;
+        max-width: 100%;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+        transition: all 0.2s;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: none;
+        background: none;
+      }
+      p {
+        text-wrap: pretty;
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        text-wrap: balance;
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 700;
+        letter-spacing: -0.04em;
+      }
+
+      /* ─── layout primitives ─────────────────────────────────────────── */
+      .container {
+        max-width: var(--container);
+        margin-inline: auto;
+        padding-inline: var(--gutter);
+        position: relative;
+      }
+      .section {
+        padding-block: clamp(100px, 15vw, var(--gap-2xl));
+        position: relative;
+      }
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap-md);
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: var(--gap-md);
+      }
+      .grid-asymmetric {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: var(--gap-xl);
+        align-items: center;
+      }
+      .grid-services {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: var(--gap-md);
+      }
+      @media (max-width: 920px) {
+        .grid-asymmetric {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ─── components ────────────────────────────────────────────────── */
+      .glass {
+        background: var(--surface);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 40px;
+        transition: all 0.4s var(--ease-standard);
+        position: relative;
+        overflow: hidden;
+      }
+      .glass::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.05),
+          transparent
+        );
+        opacity: 0;
+        transition: opacity 0.4s;
+      }
+      .glass:hover {
+        transform: translateY(-8px);
+        border-color: rgba(6, 182, 212, 0.4);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      }
+      .glass:hover::before {
+        opacity: 1;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 36px;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        transition: all 0.3s var(--ease-standard);
+        font-family: var(--font-display);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color: white;
+        box-shadow: 0 8px 32px rgba(37, 99, 235, 0.4);
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: 0 12px 48px rgba(6, 182, 212, 0.5);
+      }
+      .btn-secondary {
+        border: 1px solid var(--border);
+        color: var(--fg);
+        backdrop-filter: blur(10px);
+      }
+      .btn-secondary:hover {
+        background: var(--fg-soft);
+        border-color: var(--accent-2);
+      }
+
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--accent-2);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .eyebrow::before {
+        content: '';
+        width: 24px;
+        height: 1px;
+        background: currentColor;
+      }
+
+      .text-gradient {
+        background: linear-gradient(
+          135deg,
+          #fff 0%,
+          var(--accent-2) 40%,
+          var(--accent) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: inline-block;
+      }
+
+      .logo {
+        font-family: var(--font-display);
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.05em;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .logo-mark {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        position: relative;
+      }
+      .logo-mark::after {
+        content: '';
+        position: absolute;
+        inset: 4px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 4px;
+      }
+
+      /* ─── navigation ────────────────────────────────────────────────── */
+      .topnav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 100;
+        padding-block: 28px;
+      }
+      .topnav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(11, 15, 26, 0.7);
+        backdrop-filter: blur(20px);
+        padding: 10px 36px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+      }
+      .topnav nav {
+        display: flex;
+        gap: 40px;
+      }
+      .topnav nav a {
+        font-family: var(--font-display);
+        font-size: 14px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+      }
+      .topnav nav a:hover {
+        color: var(--accent-2);
+      }
+
+      /* ─── sections ──────────────────────────────────────────────────── */
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+      }
+      .hero h1 {
+        font-size: var(--fs-h1);
+        line-height: 0.9;
+        margin-bottom: 32px;
+      }
+      .hero .lead {
+        color: var(--muted);
+        font-size: var(--fs-lead);
+        max-width: 35ch;
+        margin-bottom: 56px;
+      }
+
+      .service-card .icon {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, var(--accent-soft), transparent);
+        color: var(--accent-2);
+        display: grid;
+        place-items: center;
+        border-radius: 16px;
+        margin-bottom: 32px;
+        border: 1px solid var(--border);
+      }
+      .service-card h3 {
+        font-size: 24px;
+        margin-bottom: 16px;
+      }
+
+      .stat-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--gap-lg);
+        margin-top: var(--gap-xl);
+      }
+      .stat-item h4 {
+        font-size: 56px;
+        color: var(--accent-2);
+        margin-bottom: 8px;
+        font-family: var(--font-display);
+        font-weight: 700;
+      }
+      .stat-item p {
+        font-size: 13px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        font-family: var(--font-mono);
+      }
+
+      .timeline {
+        position: relative;
+        padding-left: 60px;
+      }
+      .timeline::before {
+        content: '';
+        position: absolute;
+        left: 10px;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background: linear-gradient(to bottom, var(--accent-2), transparent);
+      }
+      .step {
+        position: relative;
+        padding-bottom: 64px;
+      }
+      .step::before {
+        content: '';
+        position: absolute;
+        left: -60px;
+        top: 4px;
+        width: 21px;
+        height: 21px;
+        border-radius: 6px;
+        background: var(--bg);
+        border: 2px solid var(--accent-2);
+        box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+        z-index: 1;
+      }
+      .step h3 {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 24px;
+        margin-bottom: 12px;
+      }
+
+      .tech-pill {
+        padding: 10px 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--muted);
+        transition: all 0.3s;
+        font-family: var(--font-mono);
+      }
+      .tech-pill:hover {
+        border-color: var(--accent-2);
+        color: var(--fg);
+        transform: scale(1.05);
+        background: var(--fg-soft);
+      }
+
+      /* ─── interactions ──────────────────────────────────────────────── */
+      .glow-box {
+        position: relative;
+      }
+      .glow-box::after {
+        content: '';
+        position: absolute;
+        inset: -1px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        z-index: -1;
+        border-radius: inherit;
+        opacity: 0;
+        transition: opacity 0.4s;
+      }
+      .glow-box:hover::after {
+        opacity: 0.5;
+        filter: blur(10px);
+      }
+
+      /* ─── custom visual elements ────────────────────────────────────── */
+      .radar {
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          circle,
+          rgba(6, 182, 212, 0.1) 0%,
+          transparent 70%
+        );
+        position: relative;
+        display: grid;
+        place-items: center;
+      }
+      .radar::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 70%;
+        height: 2px;
+        background: linear-gradient(90deg, var(--accent-2), transparent);
+        transform-origin: left center;
+        animation: rotate 4s linear infinite;
+        opacity: 0.4;
+        margin-top: -1px;
+      }
+      @keyframes rotate {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-system">
+      <div class="data-grid"></div>
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+
+    <header class="topnav">
+      <div class="container">
+        <div class="topnav-inner">
+          <a href="#" class="logo">
+            <div class="logo-mark"></div>
+            TECH<span>FORGE</span>
+          </a>
+          <nav>
+            <a href="#services">System</a>
+            <a href="#process">Roadmap</a>
+            <a href="#portfolio">Log</a>
+            <a href="#contact">Terminal</a>
+          </nav>
+          <a
+            href="#contact"
+            class="btn btn-primary"
+            style="padding: 12px 24px; font-size: 12px"
+            >Initiate</a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- HERO -->
+      <section class="section hero">
+        <div class="container grid-asymmetric">
+          <div>
+            <span class="eyebrow">Protocol: Engineering</span>
+            <h1 class="text-gradient">
+              Architecting High-Scale Digital Systems.
+            </h1>
+            <p class="lead">
+              Elite software engineering, distributed cloud infrastructure, and
+              data-driven transformation for the modern enterprise.
+            </p>
+            <div class="row" style="margin-top: 48px">
+              <a href="#contact" class="btn btn-primary">Book Consultation</a>
+              <a href="#services" class="btn btn-secondary">Explore Stack</a>
+            </div>
+          </div>
+          <div
+            class="glass glow-box"
+            style="
+              padding: 0;
+              aspect-ratio: 1;
+              display: grid;
+              place-items: center;
+              background: rgba(15, 23, 42, 0.4);
+              overflow: hidden;
+            "
+          >
+            <div class="radar">
+              <svg viewBox="0 0 200 200" style="width: 80%; opacity: 0.6">
+                <circle
+                  cx="100"
+                  cy="100"
+                  r="80"
+                  fill="none"
+                  stroke="var(--accent-2)"
+                  stroke-width="0.5"
+                  stroke-dasharray="4 4"
+                />
+                <circle
+                  cx="100"
+                  cy="100"
+                  r="50"
+                  fill="none"
+                  stroke="var(--accent)"
+                  stroke-width="0.5"
+                />
+                <path
+                  d="M100 20 L100 180 M20 100 L180 100"
+                  stroke="rgba(255,255,255,0.1)"
+                  stroke-width="0.5"
+                />
+                <g id="points">
+                  <circle cx="140" cy="60" r="2" fill="var(--accent-2)">
+                    <animate
+                      attributeName="opacity"
+                      values="0;1;0"
+                      dur="2s"
+                      repeatCount="indefinite"
+                    />
+                  </circle>
+                  <circle cx="70" cy="130" r="2" fill="var(--accent)">
+                    <animate
+                      attributeName="opacity"
+                      values="0;1;0"
+                      dur="3s"
+                      repeatCount="indefinite"
+                    />
+                  </circle>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SERVICES -->
+      <section id="services" class="section">
+        <div class="container">
+          <div style="max-width: 800px; margin-bottom: var(--gap-xl)">
+            <span class="eyebrow">Core Expertise</span>
+            <h2 class="text-gradient" style="margin-bottom: 24px">
+              Precision-Engineered Services
+            </h2>
+            <p class="lead">
+              We deploy advanced technical frameworks to solve complex business
+              challenges at global scale.
+            </p>
+          </div>
+          <div class="grid-services">
+            <div class="glass service-card">
+              <div class="icon">
+                <svg
+                  width="28"
+                  height="28"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M16 18l6-6-6-6M8 6l-6 6 6 6" />
+                </svg>
+              </div>
+              <h3>Custom Software</h3>
+              <p style="color: var(--muted); font-size: 15px">
+                Robust, high-performance backends and mission-critical systems
+                built with modern paradigms.
+              </p>
+            </div>
+            <div class="glass service-card">
+              <div class="icon">
+                <svg
+                  width="28"
+                  height="28"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                  <line x1="8" y1="21" x2="16" y2="21" />
+                  <line x1="12" y1="17" x2="12" y2="21" />
+                </svg>
+              </div>
+              <h3>Web Platforms</h3>
+              <p style="color: var(--muted); font-size: 15px">
+                Enterprise-grade web applications with low latency and seamless
+                interactive experiences.
+              </p>
+            </div>
+            <div class="glass service-card">
+              <div class="icon">
+                <svg
+                  width="28"
+                  height="28"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+                </svg>
+              </div>
+              <h3>Cloud Infrastructure</h3>
+              <p style="color: var(--muted); font-size: 15px">
+                Serverless, containerized, and multi-cloud strategies
+                architected for infinite scalability.
+              </p>
+            </div>
+            <div class="glass service-card">
+              <div class="icon">
+                <svg
+                  width="28"
+                  height="28"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+                  />
+                </svg>
+              </div>
+              <h3>Data Analytics</h3>
+              <p style="color: var(--muted); font-size: 15px">
+                Real-time processing pipelines and BI tools that turn raw data
+                into strategic assets.
+              </p>
+            </div>
+            <div class="glass service-card">
+              <div class="icon">
+                <svg
+                  width="28"
+                  height="28"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                </svg>
+              </div>
+              <h3>Process Automation</h3>
+              <p style="color: var(--muted); font-size: 15px">
+                Hyper-efficient workflows reducing operational overhead through
+                intelligent automation.
+              </p>
+            </div>
+            <div class="glass service-card">
+              <div class="icon">
+                <svg
+                  width="28"
+                  height="28"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </div>
+              <h3>Cyber Security</h3>
+              <p style="color: var(--muted); font-size: 15px">
+                Zero-trust architectures and continuous vulnerability monitoring
+                for absolute data integrity.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WHY US -->
+      <section
+        class="section"
+        style="
+          background: rgba(15, 23, 42, 0.4);
+          border-block: 1px solid var(--border);
+        "
+      >
+        <div class="container grid-asymmetric">
+          <div>
+            <span class="eyebrow">The Standard</span>
+            <h2 class="text-gradient">Engineering Excellence.</h2>
+            <p class="lead" style="margin-top: 24px">
+              We combine elite talent with automated rigour to deliver software
+              that outperforms.
+            </p>
+            <div class="stat-row">
+              <div class="stat-item">
+                <h4 class="num">99.9%</h4>
+                <p>System Uptime</p>
+              </div>
+              <div class="stat-item">
+                <h4 class="num">250+</h4>
+                <p>Projects Logged</p>
+              </div>
+            </div>
+          </div>
+          <div class="stack">
+            <div
+              class="glass"
+              style="
+                padding: 24px;
+                display: flex;
+                align-items: flex-start;
+                gap: 20px;
+              "
+            >
+              <div
+                style="
+                  color: var(--accent-2);
+                  font-weight: 800;
+                  font-family: var(--font-mono);
+                "
+              >
+                01
+              </div>
+              <div>
+                <h4 style="font-size: 18px; margin-bottom: 8px">
+                  Security First
+                </h4>
+                <p style="font-size: 14px; color: var(--muted)">
+                  Encryption at rest and in transit, with full SOC2 compliance
+                  as standard.
+                </p>
+              </div>
+            </div>
+            <div
+              class="glass"
+              style="
+                padding: 24px;
+                display: flex;
+                align-items: flex-start;
+                gap: 20px;
+              "
+            >
+              <div
+                style="
+                  color: var(--accent-2);
+                  font-weight: 800;
+                  font-family: var(--font-mono);
+                "
+              >
+                02
+              </div>
+              <div>
+                <h4 style="font-size: 18px; margin-bottom: 8px">
+                  Agile Velocity
+                </h4>
+                <p style="font-size: 14px; color: var(--muted)">
+                  Sprint-based delivery cycles with 24/7 visibility into
+                  development logs.
+                </p>
+              </div>
+            </div>
+            <div
+              class="glass"
+              style="
+                padding: 24px;
+                display: flex;
+                align-items: flex-start;
+                gap: 20px;
+              "
+            >
+              <div
+                style="
+                  color: var(--accent-2);
+                  font-weight: 800;
+                  font-family: var(--font-mono);
+                "
+              >
+                03
+              </div>
+              <div>
+                <h4 style="font-size: 18px; margin-bottom: 8px">
+                  Modern Stack
+                </h4>
+                <p style="font-size: 14px; color: var(--muted)">
+                  We leverage the latest in CI/CD, K8s, and Cloud Native
+                  technologies.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROCESS -->
+      <section id="process" class="section">
+        <div class="container grid-asymmetric">
+          <div>
+            <span class="eyebrow">The Roadmap</span>
+            <h2 class="text-gradient">From Concept to Deployment.</h2>
+            <p class="lead" style="margin-top: 24px">
+              A systematic approach to building complex software with
+              transparency at every phase.
+            </p>
+          </div>
+          <div class="timeline">
+            <div class="step">
+              <h3>System Discovery</h3>
+              <p style="color: var(--muted)">
+                Analyzing requirements, data flows, and infrastructure
+                constraints.
+              </p>
+            </div>
+            <div class="step">
+              <h3>Architecture Design</h3>
+              <p style="color: var(--muted)">
+                Modeling high-availability systems and selecting the optimal
+                stack.
+              </p>
+            </div>
+            <div class="step">
+              <h3>Iterative Engineering</h3>
+              <p style="color: var(--muted)">
+                Rapid, test-driven development with weekly stakeholder reviews.
+              </p>
+            </div>
+            <div class="step">
+              <h3>Scale & Support</h3>
+              <p style="color: var(--muted)">
+                Production launch followed by proactive 24/7 system monitoring.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TECH STACK -->
+      <section
+        class="section"
+        style="
+          background: linear-gradient(
+            to bottom,
+            transparent,
+            rgba(6, 182, 212, 0.05),
+            transparent
+          );
+        "
+      >
+        <div
+          class="container stack"
+          style="align-items: center; text-align: center"
+        >
+          <span class="eyebrow">The Stack</span>
+          <h2 class="text-gradient">Engineered for Reliability</h2>
+          <div
+            class="row"
+            style="
+              flex-wrap: wrap;
+              justify-content: center;
+              gap: 16px;
+              margin-top: 56px;
+              max-width: 900px;
+            "
+          >
+            <span class="tech-pill">Java / Spring</span>
+            <span class="tech-pill">Node.js</span>
+            <span class="tech-pill">TypeScript</span>
+            <span class="tech-pill">React / Next.js</span>
+            <span class="tech-pill">Go / Gin</span>
+            <span class="tech-pill">Python / FastAPI</span>
+            <span class="tech-pill">AWS / Azure / GCP</span>
+            <span class="tech-pill">Kubernetes</span>
+            <span class="tech-pill">Terraform</span>
+            <span class="tech-pill">PostgreSQL</span>
+            <span class="tech-pill">Redis</span>
+            <span class="tech-pill">Kafka</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT / TERMINAL -->
+      <section id="contact" class="section">
+        <div class="container">
+          <div
+            class="glass"
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1.2fr;
+              padding: 0;
+              overflow: hidden;
+              border-radius: 24px;
+            "
+          >
+            <div
+              style="
+                padding: 60px;
+                background: rgba(37, 99, 235, 0.1);
+                border-right: 1px solid var(--border);
+              "
+            >
+              <span class="eyebrow" style="color: var(--accent)"
+                >Initialize</span
+              >
+              <h2
+                style="font-size: 56px; line-height: 0.95; margin-bottom: 24px"
+              >
+                Start Your Project.
+              </h2>
+              <p style="color: var(--muted); margin-bottom: 48px">
+                Our engineering team is ready to analyze your technical
+                requirements.
+              </p>
+              <div class="stack" style="gap: 24px">
+                <div class="row" style="gap: 16px">
+                  <div
+                    style="
+                      width: 8px;
+                      height: 8px;
+                      background: #22c55e;
+                      border-radius: 50%;
+                      box-shadow: 0 0 10px #22c55e;
+                    "
+                  ></div>
+                  <p style="font-family: var(--font-mono); font-size: 14px">
+                    Systems Online
+                  </p>
+                </div>
+                <div class="row" style="gap: 16px">
+                  <div
+                    style="
+                      width: 8px;
+                      height: 8px;
+                      background: #3b82f6;
+                      border-radius: 50%;
+                    "
+                  ></div>
+                  <p style="font-family: var(--font-mono); font-size: 14px">
+                    Next Sprint: Available
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div style="padding: 60px">
+              <form
+                class="stack"
+                onsubmit="
+                  event.preventDefault();
+                  alert('Transmission Received.');
+                "
+              >
+                <div class="stack" style="gap: 12px">
+                  <label
+                    style="
+                      font-family: var(--font-mono);
+                      font-size: 11px;
+                      color: var(--muted);
+                      text-transform: uppercase;
+                    "
+                    >User Identity</label
+                  >
+                  <input
+                    type="text"
+                    placeholder="Your Name"
+                    style="
+                      width: 100%;
+                      padding: 18px;
+                      background: rgba(255, 255, 255, 0.02);
+                      border: 1px solid var(--border);
+                      border-radius: 12px;
+                      color: white;
+                      font-family: var(--font-body);
+                    "
+                  />
+                </div>
+                <div class="stack" style="gap: 12px">
+                  <label
+                    style="
+                      font-family: var(--font-mono);
+                      font-size: 11px;
+                      color: var(--muted);
+                      text-transform: uppercase;
+                    "
+                    >Return Address</label
+                  >
+                  <input
+                    type="email"
+                    placeholder="email@enterprise.com"
+                    style="
+                      width: 100%;
+                      padding: 18px;
+                      background: rgba(255, 255, 255, 0.02);
+                      border: 1px solid var(--border);
+                      border-radius: 12px;
+                      color: white;
+                      font-family: var(--font-body);
+                    "
+                  />
+                </div>
+                <div class="stack" style="gap: 12px">
+                  <label
+                    style="
+                      font-family: var(--font-mono);
+                      font-size: 11px;
+                      color: var(--muted);
+                      text-transform: uppercase;
+                    "
+                    >Message Body</label
+                  >
+                  <textarea
+                    placeholder="Describe technical scope..."
+                    style="
+                      width: 100%;
+                      padding: 18px;
+                      background: rgba(255, 255, 255, 0.02);
+                      border: 1px solid var(--border);
+                      border-radius: 12px;
+                      color: white;
+                      font-family: var(--font-body);
+                      min-height: 140px;
+                    "
+                  ></textarea>
+                </div>
+                <button
+                  class="btn btn-primary"
+                  style="width: 100%; margin-top: 24px; justify-content: center"
+                >
+                  Send Transmission
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer
+      class="section"
+      style="padding-block: 80px; border-top: 1px solid var(--border)"
+    >
+      <div class="container row-between">
+        <div class="stack" style="gap: 16px">
+          <a href="#" class="logo">TECH<span>FORGE</span></a>
+          <p
+            style="
+              font-family: var(--font-mono);
+              font-size: 13px;
+              color: var(--muted);
+            "
+          >
+            SYSTEMS_LOG_2026_REF.V4
+          </p>
+        </div>
+        <nav class="row" style="gap: 48px">
+          <a
+            href="#"
+            style="
+              font-family: var(--font-display);
+              font-size: 12px;
+              font-weight: 600;
+              text-transform: uppercase;
+              letter-spacing: 0.1em;
+              color: var(--muted);
+            "
+            >Security</a
+          >
+          <a
+            href="#"
+            style="
+              font-family: var(--font-display);
+              font-size: 12px;
+              font-weight: 600;
+              text-transform: uppercase;
+              letter-spacing: 0.1em;
+              color: var(--muted);
+            "
+            >Privacy</a
+          >
+          <a
+            href="#"
+            style="
+              font-family: var(--font-display);
+              font-size: 12px;
+              font-weight: 600;
+              text-transform: uppercase;
+              letter-spacing: 0.1em;
+              color: var(--muted);
+            "
+            >Docs</a
+          >
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
+
